@@ -1,0 +1,17 @@
+.vs/
+bin/
+obj/
+**/bin/
+**/obj/
+*.user
+*.suo
+*.log
+*.err.log
+*.out.log
+*.cache
+*.pdb
+*.dll
+*.exe
+*.deps.json
+*.runtimeconfig.json
+*.staticwebassets.*

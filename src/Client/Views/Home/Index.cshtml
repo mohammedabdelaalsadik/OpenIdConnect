@@ -1,0 +1,93 @@
+@model Client.Models.HomeViewModel
+@{
+    ViewData["Title"] = "OpenID Connect Client";
+}
+
+<div class="container py-4">
+    <div class="p-4 p-md-5 mb-4 rounded-3 bg-light border">
+        <div class="col-lg-8 px-0">
+            <h1 class="display-6 fw-bold">OpenID Connect Client</h1>
+            <p class="lead mb-0">
+                This app authenticates against the provider project and reuses the same provider session when the user returns from another system.
+            </p>
+        </div>
+    </div>
+
+    @if (!Model.IsAuthenticated)
+    {
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h4">Not signed in</h2>
+                <p class="text-muted">Click the button to start the OpenID Connect authorization code flow.</p>
+                <a class="btn btn-primary" asp-controller="Home" asp-action="Login">Sign in with provider</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h2 class="h4">Signed in</h2>
+                        <p class="mb-1"><strong>Name:</strong> @Model.Name</p>
+                        <p class="mb-3"><strong>Identity:</strong> @User.Identity?.AuthenticationType</p>
+                        <form asp-controller="Home" asp-action="Logout" method="post">
+                            @Html.AntiForgeryToken()
+                            <button class="btn btn-outline-danger" type="submit">Sign out client</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <h2 class="h4">Claims</h2>
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                @foreach (var claim in Model.Claims)
+                                {
+                                    <tr>
+                                        <td><code>@claim.Type</code></td>
+                                        <td>@claim.Value</td>
+                                    </tr>
+                                }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <h2 class="h4">Access Token</h2>
+                        <pre class="bg-dark text-white p-3 rounded small text-wrap">@Model.AccessToken</pre>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h2 class="h4">ID Token</h2>
+                        <pre class="bg-dark text-white p-3 rounded small text-wrap">@Model.IdToken</pre>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm mt-4">
+                    <div class="card-body">
+                        <h2 class="h4">Protected API</h2>
+                        <p class="text-muted mb-2">This button calls <code>/api/profile</code>, which requires the client auth cookie and uses the saved access token to call the provider.</p>
+                        <button id="loadProfile" class="btn btn-primary" type="button">Call protected API</button>
+                        <pre id="profileResult" class="bg-dark text-white p-3 rounded small text-wrap mt-3 mb-0">No API call yet.</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
